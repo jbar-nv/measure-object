@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SAEF Image Measurement Tool - Web AlphaVersion</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+        }
+
+        .controls {
+            padding: 20px 30px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-success {
+            background: #51cf66;
+            color: white;
+        }
+
+        .btn-success:hover:not(:disabled) {
+            background: #40c057;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(81, 207, 102, 0.4);
+        }
+
+        .btn-warning {
+            background: #ffd43b;
+            color: #333;
+        }
+
+        .btn-warning:hover:not(:disabled) {
+            background: #fcc419;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255, 212, 59, 0.4);
+        }
+
+        .btn-secondary {
+            background: #868e96;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #495057;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(134, 142, 150, 0.4);
+        }
+
+        .btn-info {
+            background: #339af0;
+            color: white;
+        }
+
+        .btn-info:hover:not(:disabled) {
+            background: #1c7ed6;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(51, 154, 240, 0.4);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 5px;
+            padding: 5px;
+            background: white;
+            border-radius: 8px;
+            border: 1px solid #dee2e6;
+        }
+
+        .btn-small {
+            padding: 8px 12px;
+            font-size: 12px;
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        .status {
+            flex-grow: 1;
+            padding: 10px;
+            font-weight: 500;
+            color: #667eea;
+        }
+
+        .canvas-container {
+            padding: 30px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 500px;
+            background: #f8f9fa;
+            overflow: auto;
+            position: relative;
+        }
+
+        .canvas-wrapper {
+            display: inline-block;
+            position: relative;
+        }
+
+        #imageCanvas {
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            cursor: crosshair;
+            background: white;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            display: block;
+        }
+
+        .info-panel {
+            padding: 20px 30px;
+            background: #f8f9fa;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .info-item:last-child {
+            border-bottom: none;
+        }
+
+        .info-label {
+            font-weight: 600;
+            color: #495057;
+        }
+
+        .info-value {
+            color: #667eea;
+            font-weight: 500;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            max-width: 400px;
+            width: 90%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-content h2 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .modal-content input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #dee2e6;
+            border-radius: 6px;
+            font-size: 16px;
+            margin-bottom: 20px;
+        }
+
+        .modal-content input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        .placeholder {
+            text-align: center;
+            color: #adb5bd;
+            font-size: 1.2em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📏 SAEF Image Measurement Tool - Alpha Version</h1>
+            <p>Calibrate and measure distances in images with precision</p>
+        </div>
+
+        <div class="controls">
+            <button class="btn btn-primary" onclick="document.getElementById('fileInput').click()">
+                📁 Load Image
+            </button>
+            <input type="file" id="fileInput" accept="image/*" onchange="loadImage(event)">
+            
+            <button class="btn btn-success" id="calibrateBtn" onclick="startCalibration()" disabled>
+                🎯 Calibrate
+            </button>
+            
+            <button class="btn btn-warning" id="measureBtn" onclick="startMeasurement()" disabled>
+                📐 Measure
+            </button>
+            
+            <button class="btn btn-secondary" onclick="clearPoints()">
+                🗑️ Clear Points
+            </button>
+
+            <div class="btn-group">
+                <button class="btn btn-info btn-small" onclick="zoomIn()" title="Zoom In">
+                    🔍+
+                </button>
+                <button class="btn btn-info btn-small" onclick="zoomOut()" title="Zoom Out">
+                    🔍-
+                </button>
+                <button class="btn btn-info btn-small" onclick="resetZoom()" title="Reset Zoom">
+                    Reset Zoom
+                </button>
+                <button class="btn btn-info btn-small" onclick="rotateImage()" title="Rotate 90°">
+                    ↻ Rotate
+                </button>
+                <button class="btn btn-info btn-small" onclick="saveImage()" title="Save Image">
+                    💾 Save
+                </button>
+            </div>
+
+            <div class="status" id="statusText">
+                Load an image to begin
+            </div>
+        </div>
+
+        <div class="canvas-container">
+            <div class="canvas-wrapper">
+                <canvas id="imageCanvas"></canvas>
+            </div>
+        </div>
+
+        <div class="info-panel">
+            <div class="info-item">
+                <span class="info-label">Calibration Status:</span>
+                <span class="info-value" id="calibrationStatus">Not calibrated</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">mm/pixel ratio:</span>
+                <span class="info-value" id="mmPerPixel">-</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">Zoom / Rotation:</span>
+                <span class="info-value" id="zoomRotation">100% / 0°</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">Last Measurement:</span>
+                <span class="info-value" id="lastMeasurement">-</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for calibration input -->
+    <div class="modal" id="calibrationModal">
+        <div class="modal-content">
+            <h2>Enter Reference Distance</h2>
+            <p style="margin-bottom: 15px; color: #666;">
+                Pixel distance: <strong id="pixelDistance">0</strong> pixels
+            </p>
+            <input type="number" id="mmInput" placeholder="Enter distance in mm" step="0.01" min="0.001">
+            <div class="modal-buttons">
+                <button class="btn btn-secondary" onclick="closeCalibrationModal()">Cancel</button>
+                <button class="btn btn-success" onclick="submitCalibration()">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let canvas = document.getElementById('imageCanvas');
+        let ctx = canvas.getContext('2d');
+        let image = null;
+        let points = [];
+        let mode = null; // 'calibrate' or 'measure'
+        let mmPerPixel = null;
+        let zoomLevel = 1.0;
+        let rotation = 0; // in degrees (0, 90, 180, 270)
+        let lastMeasurementMm = null; // Store last measurement to display on line
+
+        function loadImage(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const formData = new FormData();
+            formData.append('image', file);
+
+            setStatus('Uploading image...', '#667eea');
+
+            fetch('/upload', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    alert('Error: ' + data.error);
+                    return;
+                }
+
+                const img = new Image();
+                img.onload = function() {
+                    image = img;
+                    zoomLevel = 1.0;
+                    rotation = 0;
+                    canvas.width = img.width;
+                    canvas.height = img.height;
+                    drawImage();
+                    
+                    document.getElementById('calibrateBtn').disabled = false;
+                    setStatus('Image loaded. Click Calibrate to start calibration.', '#51cf66');
+                    points = [];
+                    lastMeasurementMm = null;
+                    mode = null;
+                };
+                img.src = data.image;
+            })
+            .catch(error => {
+                alert('Error uploading image: ' + error);
+                setStatus('Error loading image', '#ff6b6b');
+            });
+        }
+
+        function drawImage() {
+            if (!image) return;
+            
+            // Calculate rotated dimensions
+            let width = image.width;
+            let height = image.height;
+            
+            if (rotation === 90 || rotation === 270) {
+                canvas.width = height * zoomLevel;
+                canvas.height = width * zoomLevel;
+            } else {
+                canvas.width = width * zoomLevel;
+                canvas.height = height * zoomLevel;
+            }
+            
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Save context state
+            ctx.save();
+            
+            // Apply transformations
+            if (rotation !== 0) {
+                // Move to center, rotate, then move back
+                ctx.translate(canvas.width / 2, canvas.height / 2);
+                ctx.rotate((rotation * Math.PI) / 180);
+                ctx.translate(-width * zoomLevel / 2, -height * zoomLevel / 2);
+            }
+            
+            // Draw image with zoom
+            ctx.drawImage(image, 0, 0, width * zoomLevel, height * zoomLevel);
+            
+            ctx.restore();
+            
+            // Draw points (they need to be transformed too)
+            ctx.fillStyle = 'red';
+            ctx.strokeStyle = 'red';
+            ctx.lineWidth = 3;
+            
+            for (let i = 0; i < points.length; i++) {
+                let transformedPoint = transformPoint(points[i]);
+                
+                ctx.beginPath();
+                ctx.arc(transformedPoint.x, transformedPoint.y, 5, 0, 2 * Math.PI);
+                ctx.fill();
+                
+                // Draw line if we have 2 points
+                if (i === 1) {
+                    let transformedPoint0 = transformPoint(points[0]);
+                    ctx.beginPath();
+                    ctx.moveTo(transformedPoint0.x, transformedPoint0.y);
+                    ctx.lineTo(transformedPoint.x, transformedPoint.y);
+                    ctx.stroke();
+                    
+                    // Draw measurement text if we have a measurement
+                    if (lastMeasurementMm !== null) {
+                        // Calculate midpoint of the line
+                        const midX = (transformedPoint0.x + transformedPoint.x) / 2;
+                        const midY = (transformedPoint0.y + transformedPoint.y) / 2;
+                        
+                        // Calculate line angle for text positioning
+                        const dx = transformedPoint.x - transformedPoint0.x;
+                        const dy = transformedPoint.y - transformedPoint0.y;
+                        const angle = Math.atan2(dy, dx);
+                        
+                        // Position text perpendicular to the line
+                        const offsetDistance = 20;
+                        const textX = midX - Math.sin(angle) * offsetDistance;
+                        const textY = midY + Math.cos(angle) * offsetDistance;
+                        
+                        // Draw text background
+                        ctx.font = 'bold 16px Arial';
+                        const text = `${lastMeasurementMm.toFixed(2)} mm`;
+                        const textMetrics = ctx.measureText(text);
+                        const padding = 6;
+                        
+                        ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+                        ctx.fillRect(
+                            textX - textMetrics.width / 2 - padding,
+                            textY - 12 - padding,
+                            textMetrics.width + padding * 2,
+                            24 + padding * 2
+                        );
+                        
+                        // Draw text border
+                        ctx.strokeStyle = '#ff0000';
+                        ctx.lineWidth = 2;
+                        ctx.strokeRect(
+                            textX - textMetrics.width / 2 - padding,
+                            textY - 12 - padding,
+                            textMetrics.width + padding * 2,
+                            24 + padding * 2
+                        );
+                        
+                        // Draw text
+                        ctx.fillStyle = '#ff0000';
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+                        ctx.fillText(text, textX, textY);
+                    }
+                }
+            }
+        }
+        
+        function transformPoint(point) {
+            // Apply zoom and rotation transformation to a point
+            let x = point.x * zoomLevel;
+            let y = point.y * zoomLevel;
+            
+            if (rotation === 90) {
+                return { x: canvas.width - y, y: x };
+            } else if (rotation === 180) {
+                return { x: canvas.width - x, y: canvas.height - y };
+            } else if (rotation === 270) {
+                return { x: y, y: canvas.height - x };
+            }
+            
+            return { x: x, y: y };
+        }
+        
+        function inverseTransformPoint(canvasX, canvasY) {
+            // Convert canvas coordinates back to original image coordinates
+            let x, y;
+            
+            if (rotation === 90) {
+                y = canvas.width - canvasX;
+                x = canvasY;
+            } else if (rotation === 180) {
+                x = canvas.width - canvasX;
+                y = canvas.height - canvasY;
+            } else if (rotation === 270) {
+                x = canvas.height - canvasY;
+                y = canvasX;
+            } else {
+                x = canvasX;
+                y = canvasY;
+            }
+            
+            return { x: x / zoomLevel, y: y / zoomLevel };
+        }
+
+        function startCalibration() {
+            mode = 'calibrate';
+            points = [];
+            lastMeasurementMm = null;
+            drawImage();
+            setStatus('Calibration: Click on 2 points to create a reference line.', '#667eea');
+        }
+
+        function startMeasurement() {
+            mode = 'measure';
+            points = [];
+            lastMeasurementMm = null;
+            drawImage();
+            setStatus('Measurement: Click on 2 points to measure distance.', '#ffd43b');
+        }
+
+        function clearPoints() {
+            points = [];
+            lastMeasurementMm = null;
+            drawImage();
+            if (mode === 'calibrate') {
+                setStatus('Calibration: Click on 2 points to create a reference line.', '#667eea');
+            } else if (mode === 'measure') {
+                setStatus('Measurement: Click on 2 points to measure distance.', '#ffd43b');
+            }
+        }
+
+        canvas.addEventListener('click', function(event) {
+            if (!mode || !image) return;
+
+            const rect = canvas.getBoundingClientRect();
+            const x = event.clientX - rect.left;
+            const y = event.clientY - rect.top;
+
+            // Convert to canvas coordinates
+            const canvasX = (x / rect.width) * canvas.width;
+            const canvasY = (y / rect.height) * canvas.height;
+
+            // Transform back to original image coordinates
+            const originalPoint = inverseTransformPoint(canvasX, canvasY);
+            
+            points.push(originalPoint);
+            drawImage();
+
+            if (points.length === 2) {
+                if (mode === 'calibrate') {
+                    showCalibrationModal();
+                } else if (mode === 'measure') {
+                    performMeasurement();
+                }
+            }
+        });
+
+        function showCalibrationModal() {
+            const pixelDist = calculateDistance(points[0], points[1]);
+            document.getElementById('pixelDistance').textContent = pixelDist.toFixed(2);
+            document.getElementById('mmInput').value = '';
+            document.getElementById('calibrationModal').classList.add('active');
+            document.getElementById('mmInput').focus();
+        }
+
+        function closeCalibrationModal() {
+            document.getElementById('calibrationModal').classList.remove('active');
+            clearPoints();
+        }
+
+        function submitCalibration() {
+            const mmDistance = parseFloat(document.getElementById('mmInput').value);
+            
+            if (isNaN(mmDistance) || mmDistance <= 0) {
+                alert('Please enter a valid positive number');
+                return;
+            }
+
+            fetch('/calibrate', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    points: [
+                        [points[0].x, points[0].y],
+                        [points[1].x, points[1].y]
+                    ],
+                    mm_distance: mmDistance
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    alert('Error: ' + data.error);
+                    return;
+                }
+
+                mmPerPixel = data.mm_per_pixel;
+                document.getElementById('calibrationStatus').textContent = 'Calibrated ✓';
+                document.getElementById('mmPerPixel').textContent = data.mm_per_pixel.toFixed(6);
+                document.getElementById('measureBtn').disabled = false;
+                
+                setStatus('Calibration complete! Click Measure to measure distances.', '#51cf66');
+                closeCalibrationModal();
+                mode = null;
+            })
+            .catch(error => {
+                alert('Error: ' + error);
+            });
+        }
+
+        function performMeasurement() {
+            fetch('/measure', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    points: [
+                        [points[0].x, points[0].y],
+                        [points[1].x, points[1].y]
+                    ]
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    alert('Error: ' + data.error);
+                    clearPoints();
+                    return;
+                }
+
+                // Store the measurement to display on the line
+                lastMeasurementMm = data.mm_distance;
+                
+                document.getElementById('lastMeasurement').textContent = 
+                    `${data.mm_distance.toFixed(2)} mm (${data.pixel_distance.toFixed(2)} pixels)`;
+                
+                // Redraw to show the measurement on the line
+                drawImage();
+                
+                setStatus(`Measurement: ${data.mm_distance.toFixed(2)} mm. Click Measure to measure again.`, '#51cf66');
+                mode = null;
+            })
+            .catch(error => {
+                alert('Error: ' + error);
+            });
+        }
+
+        function calculateDistance(p1, p2) {
+            return Math.sqrt(Math.pow(p2.x - p1.x, 2) + Math.pow(p2.y - p1.y, 2));
+        }
+
+        function setStatus(text, color) {
+            const statusElement = document.getElementById('statusText');
+            statusElement.textContent = text;
+            statusElement.style.color = color;
+        }
+
+        // Allow Enter key in modal
+        document.getElementById('mmInput').addEventListener('keypress', function(event) {
+            if (event.key === 'Enter') {
+                submitCalibration();
+            }
+        });
+
+        // Zoom functions
+        function zoomIn() {
+            if (!image) return;
+            zoomLevel = Math.min(zoomLevel * 1.25, 5.0); // Max 5x zoom
+            drawImage();
+            updateZoomRotationDisplay();
+            setStatus(`Zoom: ${(zoomLevel * 100).toFixed(0)}%`, '#339af0');
+        }
+
+        function zoomOut() {
+            if (!image) return;
+            zoomLevel = Math.max(zoomLevel / 1.25, 0.1); // Min 0.1x zoom
+            drawImage();
+            updateZoomRotationDisplay();
+            setStatus(`Zoom: ${(zoomLevel * 100).toFixed(0)}%`, '#339af0');
+        }
+
+        function resetZoom() {
+            if (!image) return;
+            zoomLevel = 1.0;
+            rotation = 0;
+            drawImage();
+            updateZoomRotationDisplay();
+            setStatus('Zoom and rotation reset to original', '#51cf66');
+        }
+
+        function rotateImage() {
+            if (!image) return;
+            rotation = (rotation + 90) % 360;
+            drawImage();
+            updateZoomRotationDisplay();
+            setStatus(`Rotated to ${rotation}°`, '#339af0');
+        }
+
+        function updateZoomRotationDisplay() {
+            document.getElementById('zoomRotation').textContent = 
+                `${(zoomLevel * 100).toFixed(0)}% / ${rotation}°`;
+        }
+
+        function saveImage() {
+            if (!image) return;
+            
+            // Create a temporary link element
+            const link = document.createElement('a');
+            link.download = 'measurement_' + new Date().getTime() + '.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+            
+            setStatus('Image saved successfully!', '#51cf66');
+        }
+
+        // Check calibration status on load
+        fetch('/get_calibration')
+            .then(response => response.json())
+            .then(data => {
+                if (data.calibrated) {
+                    mmPerPixel = data.mm_per_pixel;
+                    document.getElementById('calibrationStatus').textContent = 'Calibrated ✓';
+                    document.getElementById('mmPerPixel').textContent = data.mm_per_pixel.toFixed(6);
+                    document.getElementById('measureBtn').disabled = false;
+                }
+            });
+    </script>
+</body>
+</html>
+
